@@ -1,10 +1,10 @@
 name: Build APK
 on: workflow_dispatch
 env:
-  API_KEY: "PASTE_WEB_API_KEY"
-  APP_ID: "PASTE_APP_ID"
-  SENDER_ID: "PASTE_PROJECT_NUMBER"
-  PROJECT_ID: "PASTE_PROJECT_ID"
+  API_KEY: "AIzaSyDtpPej9NIzNUbpNxzMNskNv9nNIDR4iuQ"
+  APP_ID: "1:532966888581:android:ac43aeab74b1a1dfba05ec"
+  SENDER_ID: "532966888581"
+  PROJECT_ID: "zuptok-d3238"
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -14,7 +14,6 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: subosito/flutter-action@v2
         with: { flutter-version: 3.35.7, channel: stable }
-      # Same signing key on every build, so the SHA in Firebase stays valid.
       - uses: actions/cache@v4
         with: { path: ~/.android/debug.keystore, key: zuptok-debug-keystore }
       - name: Print SHA
@@ -25,13 +24,16 @@ jobs:
           keytool -list -v -keystore $K -storepass android | grep SHA
       - name: Create project
         run: |
+          [ -f zuptok.zip ] || { echo "zuptok.zip repo mein nahi mili"; exit 1; }
           mkdir src && unzip -o zuptok.zip -d src
           flutter create --platforms android --org com.zuptok --project-name zuptok app
           rm -rf app/lib app/test && cp -r src/lib src/pubspec.yaml app/
           M=app/android/app/src/main/AndroidManifest.xml
           sed -i 's/android:label="zuptok"/android:label="ZupTok"/' $M
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' $M
-          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = maxOf(23, flutter.minSdkVersion)/' app/android/app/build.gradle.kts
+          G=app/android/app/build.gradle.kts
+          sed -i 's/applicationId = ".*"/applicationId = "com.zuptok.app"/' $G
+          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = maxOf(23, flutter.minSdkVersion)/' $G
       - name: Build
         working-directory: app
         run: flutter build apk --release --dart-define=API_KEY=$API_KEY --dart-define=APP_ID=$APP_ID --dart-define=SENDER_ID=$SENDER_ID --dart-define=PROJECT_ID=$PROJECT_ID
