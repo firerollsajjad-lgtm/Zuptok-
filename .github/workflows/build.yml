@@ -1,4 +1,4 @@
-name: ZupTok 
+name: Build APK
 on: workflow_dispatch
 env:
   API_KEY: "AIzaSyDtpPej9NIzNUbpNxzMNskNv9nNIDR4iuQ"
@@ -24,10 +24,11 @@ jobs:
           keytool -list -v -keystore $K -storepass android | grep SHA
       - name: Create project
         run: |
-          [ -f zuptok.zip ] || { echo "zuptok.zip repo mein nahi mili"; exit 1; }
+          [ -f zuptok.zip ] || { echo "zuptok.zip not found"; exit 1; }
           mkdir src && unzip -o zuptok.zip -d src
           flutter create --platforms android --org com.zuptok --project-name zuptok app
           rm -rf app/lib app/test && cp -r src/lib src/pubspec.yaml app/
+          cp -r src/lib/android_res/. app/android/app/src/main/res/
           M=app/android/app/src/main/AndroidManifest.xml
           sed -i 's/android:label="zuptok"/android:label="ZupTok"/' $M
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' $M
