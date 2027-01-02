@@ -1,4 +1,4 @@
-name: Build APK
+name: ZupTok 
 on: workflow_dispatch
 env:
   API_KEY: "AIzaSyDtpPej9NIzNUbpNxzMNskNv9nNIDR4iuQ"
